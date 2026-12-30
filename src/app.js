@@ -22,6 +22,7 @@ import { mountCanvasStudio } from './canvas-studio.js';
 import { mountSceneStudio } from './scene-studio.js';
 import { mountAssetWorkshopUi } from './asset-workshop-ui.js';
 import { mountWorkspaceShell } from './workspace-shell.js';
+import { mountEditorialButtons } from './editorial-buttons.js';
 import { mountNativeBuild } from './native-build-ui.js';
 import { decodeResource } from './resource-client.js';
 import { mountLivery } from './livery.js';
@@ -2711,6 +2712,7 @@ mountMinimalUi();
 mountWorkspaceShell({ toast });
 mountAssetWorkshopUi();
 mountWorkspacePolish();
+mountEditorialButtons();
 mountCharacterMaker();
 mountClothingCatalog({ openPreview: async (modelFiles) => {
   tools.activate('editor');

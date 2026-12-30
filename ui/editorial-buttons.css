@@ -1,0 +1,406 @@
+/* DITASHA Editorial — Button system (section 6).
+   Motion grammar adapted from zoov.dev (easing tokens, foil sheen),
+   fivemstudio.app (rolling labels, arrow swap, trailing icon chip, pointer
+   spotlight) and gtax.dev (nudging arrow, underline-drawn link CTAs).
+   Square editorial surfaces, tokens and DOM behaviour stay intact. */
+
+body.workspace-shell {
+  --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-swift: cubic-bezier(0.25, 1, 0.5, 1);
+  --btn-roll-dur: 0.52s;
+  --btn-swap-dur: 0.5s;
+  --btn-sheen-dur: 0.9s;
+}
+
+/* ------------------------------------------------------------------ */
+/* 6.1 Shared button motion                                            */
+/* ------------------------------------------------------------------ */
+
+body.workspace-shell button,
+body.workspace-shell .donation-button {
+  transition:
+    background-color 0.18s var(--ease-swift),
+    border-color 0.18s var(--ease-swift),
+    color 0.18s var(--ease-swift),
+    transform 0.22s var(--ease-expo),
+    box-shadow 0.22s var(--ease-swift);
+}
+
+/* Primary CTAs lift a hair, sweep a foil sheen and press down (scale .97). */
+body.workspace-shell button.primary {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+body.workspace-shell button.primary > * {
+  position: relative;
+  z-index: 1;
+}
+body.workspace-shell button.primary::after {
+  content: '';
+  position: absolute;
+  inset: -2px;
+  z-index: 0;
+  background: linear-gradient(
+    105deg,
+    transparent 34%,
+    rgba(255, 255, 255, 0.34) 50%,
+    transparent 66%
+  );
+  transform: translateX(-130%);
+  opacity: 0;
+  pointer-events: none;
+  transition: transform var(--btn-sheen-dur) var(--ease-swift);
+}
+body.workspace-shell button.primary:is(:hover, :focus-visible, .is-hovered):not(:disabled)::after {
+  transform: translateX(130%);
+  opacity: 1;
+}
+body.workspace-shell button.primary:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+
+body.workspace-shell button.primary:active:not(:disabled),
+body.workspace-shell button.primary:hover:active:not(:disabled),
+body.workspace-shell .home-hero-actions button:active:not(:disabled),
+body.workspace-shell .home-hero-actions button:hover:active:not(:disabled),
+body.workspace-shell .home-launch-strip button:active:not(:disabled),
+body.workspace-shell .home-launch-strip button:hover:active:not(:disabled),
+body.workspace-shell .home-studio-filters button:active:not(:disabled),
+body.workspace-shell .home-studio-filters button:hover:active:not(:disabled),
+body.workspace-shell .home-session-empty > button:active:not(:disabled),
+body.workspace-shell .home-session-empty > button:hover:active:not(:disabled),
+body.workspace-shell .home-preview-footer button:active:not(:disabled),
+body.workspace-shell .home-preview-footer button:hover:active:not(:disabled),
+body.workspace-shell header #open:active:not(:disabled),
+body.workspace-shell header #open:hover:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+/* ------------------------------------------------------------------ */
+/* 6.2 Rolling labels, arrow swap, icon chips                          */
+/* ------------------------------------------------------------------ */
+
+body.workspace-shell .roll-host {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  flex: 0 0 auto;
+  height: 1.45em;
+  overflow: hidden;
+  vertical-align: middle;
+}
+body.workspace-shell .roll {
+  position: relative;
+  display: block;
+  line-height: 1.45;
+  white-space: nowrap;
+  transition: transform var(--btn-roll-dur) var(--ease-expo);
+  will-change: transform;
+}
+body.workspace-shell .roll::after {
+  content: attr(data-roll) / '';
+  position: absolute;
+  left: 0;
+  top: 100%;
+  width: 100%;
+  white-space: nowrap;
+  pointer-events: none;
+}
+body.workspace-shell
+  :is(button, a):is(:hover, :focus-visible, .is-hovered):not(:disabled)
+  .roll-host
+  > .roll,
+body.workspace-shell .roll-host:is(:hover, .is-hovered) > .roll {
+  transform: translateY(-100%);
+}
+
+body.workspace-shell .arrow-swap {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 var(--swap-size, 18px);
+  width: var(--swap-size, 18px);
+  height: var(--swap-size, 18px);
+  overflow: hidden;
+  line-height: 1;
+  color: inherit;
+}
+body.workspace-shell .arrow-swap > .di-icon:nth-child(n) {
+  grid-area: 1 / 1;
+  flex: 0 0 var(--swap-size, 18px);
+  width: var(--swap-size, 18px);
+  height: var(--swap-size, 18px);
+  transition: transform var(--btn-swap-dur) var(--ease-expo);
+  will-change: transform;
+}
+body.workspace-shell .arrow-swap > .di-icon::before {
+  font-size: var(--swap-size, 18px);
+}
+body.workspace-shell .arrow-swap > .di-icon:nth-child(n + 2) {
+  transform: translate(-150%, 0);
+}
+body.workspace-shell .arrow-swap.is-diagonal > .di-icon:first-child {
+  transform: rotate(-45deg);
+}
+body.workspace-shell .arrow-swap.is-diagonal > .di-icon:nth-child(n + 2) {
+  transform: translate(-150%, 150%) rotate(-45deg);
+}
+body.workspace-shell
+  :is(button, a):is(:hover, :focus-visible, .is-hovered):not(:disabled)
+  .arrow-swap
+  > .di-icon:first-child,
+body.workspace-shell .arrow-swap:is(:hover, .is-hovered) > .di-icon:first-child {
+  transform: translate(150%, 0);
+}
+body.workspace-shell
+  :is(button, a):is(:hover, :focus-visible, .is-hovered):not(:disabled)
+  .arrow-swap
+  > .di-icon:nth-child(n + 2),
+body.workspace-shell .arrow-swap:is(:hover, .is-hovered) > .di-icon:nth-child(n + 2) {
+  transform: translate(0, 0);
+}
+body.workspace-shell
+  :is(button, a):is(:hover, :focus-visible, .is-hovered):not(:disabled)
+  .arrow-swap.is-diagonal
+  > .di-icon:first-child,
+body.workspace-shell .arrow-swap.is-diagonal:is(:hover, .is-hovered) > .di-icon:first-child {
+  transform: translate(150%, -150%) rotate(-45deg);
+}
+body.workspace-shell
+  :is(button, a):is(:hover, :focus-visible, .is-hovered):not(:disabled)
+  .arrow-swap.is-diagonal
+  > .di-icon:nth-child(n + 2),
+body.workspace-shell .arrow-swap.is-diagonal:is(:hover, .is-hovered) > .di-icon:nth-child(n + 2) {
+  transform: translate(0, 0) rotate(-45deg);
+}
+
+/* Trailing inverted square chip (fivemstudio) with endless nudge (gtax). */
+body.workspace-shell .cta-chip {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  flex: 0 0 36px;
+  width: 36px;
+  height: 36px;
+  overflow: hidden;
+  background: var(--accent-contrast);
+  color: var(--accent);
+  transition:
+    background-color 0.25s var(--ease-swift),
+    color 0.25s var(--ease-swift);
+}
+body.workspace-shell .cta-chip .arrow-swap {
+  --swap-size: 16px;
+  animation: btn-arrow-nudge 1.8s var(--ease-swift) infinite;
+}
+@keyframes btn-arrow-nudge {
+  0%,
+  100% {
+    transform: translate(0, 0);
+  }
+  70% {
+    transform: translate(2px, -2px);
+  }
+}
+
+/* Hero primary CTA: label + trailing chip */
+body.workspace-shell .home-hero-actions button.primary.is-chip-cta {
+  min-height: 46px;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 5px 5px 5px 18px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+/* Header primary (Buka file): CSS-only chip + arrow swap. The button is managed by
+   ui-minimal's decorator, so its subtree stays untouched and pseudos carry the chip. */
+body.workspace-shell header #open {
+  padding: 0 4px 0 12px;
+  gap: 10px;
+}
+body.workspace-shell header #open > .di-icon {
+  display: none;
+}
+body.workspace-shell header #open .control-label {
+  position: relative;
+  display: block;
+  padding-right: 34px;
+  line-height: 1.45;
+}
+body.workspace-shell header #open .control-label::before,
+body.workspace-shell header #open .control-label::after {
+  content: '\f19b' / '';
+  position: absolute;
+  top: 50%;
+  right: 0;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  margin-top: -12px;
+  background: var(--accent-contrast);
+  color: var(--accent);
+  font-family: 'Ditasha Uicons';
+  font-size: 13px;
+  font-weight: normal;
+  font-style: normal;
+  line-height: 1;
+  pointer-events: none;
+  transition: transform 0.45s var(--ease-expo);
+}
+body.workspace-shell header #open .control-label::before {
+  transform: translate(-170%, 170%) rotate(-45deg);
+}
+body.workspace-shell header #open .control-label::after {
+  transform: rotate(-45deg);
+}
+body.workspace-shell header #open:is(:hover, :focus-visible, .is-hovered) .control-label::before {
+  transform: rotate(-45deg);
+}
+body.workspace-shell header #open:is(:hover, :focus-visible, .is-hovered) .control-label::after {
+  transform: translate(170%, -170%) rotate(-45deg);
+}
+
+/* ------------------------------------------------------------------ */
+/* 6.3 Underline-drawn link CTAs                                       */
+/* ------------------------------------------------------------------ */
+
+body.workspace-shell .draw-link {
+  position: relative;
+}
+body.workspace-shell .draw-link::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 2px;
+  background: var(--accent);
+  transform: scaleX(0);
+  transform-origin: left center;
+  pointer-events: none;
+  transition: transform 0.45s var(--ease-expo);
+}
+body.workspace-shell .draw-link:is(:hover, :focus-visible, .is-hovered)::after,
+body.workspace-shell
+  :is(button, a):is(:hover, :focus-visible, .is-hovered):not(:disabled)
+  .draw-link::after {
+  transform: scaleX(1);
+}
+body.workspace-shell .home-suite-card .creative-banner-cta.draw-link::after {
+  bottom: 0;
+  height: 1.5px;
+}
+
+/* Fade the resting rule while the accent bar wipes across */
+body.workspace-shell .home-hero-actions button:not(.primary):hover:not(:disabled),
+body.workspace-shell .home-hero-actions button:not(.primary):focus-visible,
+body.workspace-shell .home-launch-strip button:hover:not(:disabled),
+body.workspace-shell .home-launch-strip button:focus-visible {
+  border-bottom-color: transparent;
+}
+body.workspace-shell .home-launch-strip button .di-icon {
+  transition: transform 0.3s var(--ease-expo);
+}
+body.workspace-shell .home-launch-strip button:is(:hover, :focus-visible, .is-hovered) .di-icon {
+  transform: translate(2px, -2px);
+}
+body.workspace-shell .home-session-empty > button:hover:not(:disabled),
+body.workspace-shell .home-session-empty > button:focus-visible {
+  border-bottom-color: transparent;
+  background: transparent;
+  color: var(--accent);
+}
+body.workspace-shell .home-preview-footer button .arrow-swap {
+  --swap-size: 16px;
+}
+
+/* ------------------------------------------------------------------ */
+/* 6.4 Home cards: spotlight, arrow chip, CTA motion                   */
+/* ------------------------------------------------------------------ */
+
+body.workspace-shell .home-suite-grid .home-suite-card,
+body.workspace-shell .home-workspace-grid .home-workspace-card {
+  isolation: isolate;
+}
+body.workspace-shell .home-suite-grid .home-suite-card::after,
+body.workspace-shell .home-workspace-grid .home-workspace-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    240px circle at var(--mx, 50%) var(--my, 35%),
+    color-mix(in srgb, var(--accent) 17%, transparent),
+    transparent 72%
+  );
+  opacity: 0;
+  transition: opacity 0.32s var(--ease-swift);
+}
+body.workspace-shell
+  .home-suite-grid
+  .home-suite-card:is(:hover, :focus-visible, .is-hovered)::after,
+body.workspace-shell
+  .home-workspace-grid
+  .home-workspace-card:is(:hover, :focus-visible, .is-hovered)::after {
+  opacity: 1;
+}
+
+/* Workshop card corner arrow becomes an accent chip on hover */
+body.workspace-shell .home-workspace-grid .home-workspace-card > .home-card-arrow {
+  right: 12px;
+  bottom: 12px;
+  width: 28px;
+  height: 28px;
+  border: 1px solid var(--line-strong);
+  border-radius: 0;
+  background: transparent;
+  color: var(--text);
+  transition:
+    background-color 0.25s var(--ease-swift),
+    border-color 0.25s var(--ease-swift),
+    color 0.25s var(--ease-swift);
+}
+body.workspace-shell .home-workspace-grid .home-workspace-card > .home-card-arrow .arrow-swap {
+  --swap-size: 13px;
+}
+body.workspace-shell .home-workspace-card:is(:hover, :focus-visible, .is-hovered) .home-card-arrow {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--accent-contrast);
+  transform: none;
+  opacity: 1;
+}
+body.workspace-shell .home-workspace-card .home-banner-copy .home-card-format {
+  padding-right: 32px;
+}
+
+/* ------------------------------------------------------------------ */
+/* 6.5 Responsive & reduced motion                                     */
+/* ------------------------------------------------------------------ */
+
+@media (max-width: 720px) {
+  body.workspace-shell .home-hero-actions button.primary.is-chip-cta {
+    width: 100%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  body.workspace-shell .cta-chip .arrow-swap {
+    animation: none;
+  }
+  body.workspace-shell .roll,
+  body.workspace-shell .arrow-swap > .di-icon,
+  body.workspace-shell .draw-link::after,
+  body.workspace-shell button.primary::after,
+  body.workspace-shell .home-suite-grid .home-suite-card::after,
+  body.workspace-shell .home-workspace-grid .home-workspace-card::after {
+    transition: none;
+  }
+}
+body.workspace-shell[data-motion='reduced'] .cta-chip .arrow-swap {
+  animation: none;
+}

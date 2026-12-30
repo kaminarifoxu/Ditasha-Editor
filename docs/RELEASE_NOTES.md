@@ -1,3 +1,10 @@
+# v1.78.0 — Editorial button system
+
+- Rework buttons across the editor around a shared motion language inspired by zoov.dev, fivemstudio.app and gtax.dev while keeping the square Editorial and Midnight surfaces: expo easing, rolling labels, arrow-swap icon chips, pointer-tracking spotlight on Home cards, underline-draw text links, a primary-foil sheen and a subtle press scale on primary calls to action.
+- Give the masthead **Buka file** control, Home hero and resume calls to action, studio cards, workshop cards, launch strip and session controls consistent hover and focus-visible feedback, including a trailing inverted icon chip with a nudging diagonal arrow on primary buttons.
+- Respect reduced motion and the app density setting: hover states still resolve instantly, but rolls, sheen, nudges and spotlight tracking are disabled when motion is reduced.
+- Keep existing DOM identifiers, button labels, behavior and QA-covered workflows unchanged; styles live in `ui/editorial-buttons.css` and Home enhancements are mounted from `src/editorial-buttons.js`.
+
 # v1.77.0 — Editorial redesign
 
 - Introduce the **DITASHA Editorial** visual system with a light paper theme as the new default and a matching Midnight dark edition. Print-inspired serif display typography, mono indices, hairline rules, square corners and flat panels unify every workspace, dialog and tool window; the previous dark theme remains available as **Gelap — Midnight** in Settings.
