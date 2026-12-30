@@ -16,7 +16,8 @@ Logo, tema sakura, font, dan editor disertakan untuk penggunaan offline.
 di tab aktif. Klik logo untuk kembali ke Home tanpa me-reload aplikasi.
 Gunakan **Cari alat** / **Ctrl K** untuk berpindah workspace. Alat tambahan bisa
 dibuka dari **Alat lainnya**; pengaturan performa preview tersedia di Pengaturan.
-Tema Midnight/Terang dan kepadatan tampilan tetap tersimpan.
+Tema Editorial terang menjadi bawaan, dengan edisi gelap Midnight; kepadatan tampilan dan
+pilihan tema tetap tersimpan.
 
 YFT/YDD/YDR: preview geometri statis, UV, wireframe dan foto 3D.
 YTD: DXT1/3/5, BGRA/RGBA; ekspor BGRA tanpa kompresi (satu mipmap) atau

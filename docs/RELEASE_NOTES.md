@@ -1,3 +1,11 @@
+# v1.77.0 — Editorial redesign
+
+- Introduce the **DITASHA Editorial** visual system with a light paper theme as the new default and a matching Midnight dark edition. Print-inspired serif display typography, mono indices, hairline rules, square corners and flat panels unify every workspace, dialog and tool window; the previous dark theme remains available as **Gelap — Midnight** in Settings.
+- Restructure Home as an editorial cover with a masthead strip, serif hero, dark preview plate, launch strip, numbered section headings, studio and workshop card grids and a session ledger.
+- Rebuild the workspace shell around a masthead header and numbered index rail with grouped navigation and an editorial command palette (Ctrl K) that keeps each studio mark and label separate.
+- Restyle the core editor, viewers, Photo Booth, compressor, GTA and FiveM tools, Assets Workshop, character workshops, creative studios, settings and code dialogs: consistent plate-dark 3D previews, flattened legacy panels, paper-plain Files filters and preview-settings popovers, and thin scrollbars.
+- Preserve existing behavior, DOM identifiers, keyboard shortcuts, settings persistence and QA-covered workflows; the Home resume label remains in Indonesian.
+
 # v1.76.0 — Layer color adjustments and compressed YTD export
 
 - Add non-destructive color adjustments to each image layer in the Texture editor: brightness, contrast, saturation (0–200%) and hue rotation (-180° to 180°). Sliders preview live, Reset restores defaults, and changes participate in Undo/Redo, duplicated/cropped/rotated layers, PNG export, YTD export and 3D preview. Layers with identity values keep the exact-byte projection fast path.
