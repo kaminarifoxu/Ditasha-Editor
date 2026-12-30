@@ -50,7 +50,8 @@ function decodeBoundedMip(r, p, w, h, format, levels, stride) {
   }
 }
 export function optimizeYtd(buffer, { maxSize = 1024 } = {}) {
-  if (![256, 512, 1024, 2048, 4096].includes(maxSize)) throw Error('Ukuran optimasi tidak valid.');
+  if (![256, 512, 1024, 2048, 4096, 8192].includes(maxSize))
+    throw Error('Ukuran optimasi tidak valid.');
   const r = new Resource(buffer, 13, MAX_YTD_RESOURCE_BYTES),
     entries = r.list(48, r.u16(56)),
     parts = [],
@@ -88,11 +89,11 @@ export function optimizeYtd(buffer, { maxSize = 1024 } = {}) {
     const uncompressed = ![BC1, BC2, BC3, BC4, BC7].includes(format);
     if (Math.max(w, h) > maxSize || uncompressed) {
       let t = decodeBoundedMip(r, p, w, h, format, levels, effectiveStride);
-      const scale = Math.min(1, maxSize / Math.max(w, h));
+      const scale = Math.min(1, maxSize / Math.max(t.w, t.h));
       const dataMap = format === BC4 || /(normal|bump|spec|mask|rough|metal)/i.test(t.name);
-      nw = Math.max(1, Math.floor(w * scale));
-      nh = Math.max(1, Math.floor(h * scale));
-      if (nw !== w || nh !== h) t = resizeTexture(t, nw, nh, dataMap);
+      nw = Math.max(1, Math.floor(t.w * scale));
+      nh = Math.max(1, Math.floor(t.h * scale));
+      if (nw !== t.w || nh !== t.h) t = resizeTexture(t, nw, nh, dataMap);
       const alpha = t.out.some((v, i) => i % 4 === 3 && v < 255),
         chunks = [];
       do {

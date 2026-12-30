@@ -25,6 +25,10 @@ module.exports = async function checkBoothTextureSwap(fixtures) {
     ['ped-b.ydd', fixtures.native],
   ]);
   await ready(() => $('pbActor').options.length === 2, 'Two ped swap fixture');
+  // The synthetic ped fixture is a single quad with its front face toward +Z.
+  // Opaque preview materials are single-sided, so compare replacement pixels
+  // from the back view where the quad is actually visible.
+  $('pbBack').click();
   const firstActor = $('pbActor').value;
   card('ped-b.ydd').querySelector('[data-replace-ytd]').click();
   upload('pbReplaceYtdInput', [['red.ytd', fixtures.red]]);
@@ -61,6 +65,7 @@ module.exports = async function checkBoothTextureSwap(fixtures) {
     !card('ped-b.ydd').querySelector('[data-ytd-source]').textContent.includes('blue.ytd')
   )
     throw Error('Failed replacement discarded the working texture');
+  $('pbFront').click();
   $('pbLibraryName').value = 'QA targeted YTD';
   $('pbLibrarySave').click();
   await ready(() => true, 'Swap preset save');

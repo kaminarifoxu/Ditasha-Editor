@@ -556,7 +556,11 @@ module.exports = async function checkPhotoBooth(fixtures) {
     () => canvas().toDataURL() !== beforeStudioReset,
     'Plain studio reset before texture override',
   );
-  $('pbFit').click();
+  // The synthetic native fixture is a single quad whose front face points at
+  // +Z. Preview materials are single-sided for opaque textures, so frame the
+  // visible side instead of inheriting the camera direction from earlier
+  // scenarios (pbFront uses -Z and only sees the culled back face).
+  $('pbBack').click();
   const beforeReplacement = canvas().toDataURL();
   const replace = $('pbAssets').querySelector('[data-preview-texture]');
   const replacementOption = [...replace.options].find((option) =>
@@ -572,6 +576,9 @@ module.exports = async function checkPhotoBooth(fixtures) {
     () => canvas().toDataURL() !== beforeReplacement,
     'Texture override did not change native preview',
   );
+  // Return to the standard front camera so later scenarios (and the host-driven
+  // stage QA that shares this session) do not inherit the back view.
+  $('pbFront').click();
   $('pbLibraryName').value = 'QA repaired native rig';
   $('pbLibrarySave').click();
   await wait(

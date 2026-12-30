@@ -11,10 +11,10 @@ module.exports = async function checkLargeYtd(bytes) {
     }
     throw Error(message);
   };
-  let saved;
+  const saves = [];
   window.ditashaDesktop = {
     saveExport: async ({ data }) => {
-      saved = [...data];
+      saves.push([...data]);
       return { saved: true };
     },
   };
@@ -44,13 +44,22 @@ module.exports = async function checkLargeYtd(bytes) {
   assert($('textureTitle').textContent === 'vehicle_diff_2', 'Large texture switching failed');
   $('mirrorX').click();
   $('ytdExport').click();
-  await wait(() => saved, 'Large YTD export failed');
+  await wait(() => saves.length === 1 && !$('ytdExport').disabled, 'Large YTD export failed');
+  $('ytdMode').value = 'dxt';
+  $('ytdMode').dispatchEvent(new Event('change'));
+  $('ytdExport').click();
+  assert($('ytdExport').disabled, 'YTD export did not lock while compressing');
+  await wait(
+    () => saves.length === 2 && !$('ytdExport').disabled,
+    'Compressed YTD export failed · ' + $('toast').textContent,
+  );
   console.log('DITASHA_SNAPSHOT:large-ytd-editor');
   return {
     decodedMB: 192,
     sourceResolution: 4096,
     boundedThumbnails: true,
     switchAndEdit: true,
-    data: saved,
+    data: saves[0],
+    dxtData: saves[1],
   };
 };

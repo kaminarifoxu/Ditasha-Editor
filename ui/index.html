@@ -169,7 +169,11 @@
         <div class="texturestrip" id="texturestrip"></div>
         <footer>
           <span id="editState">Tidak ada perubahan</span>
-          <div>
+          <div class="exportactions">
+            <select aria-label="Format ekspor YTD" id="ytdMode" title="Format ekspor YTD">
+              <option value="bgra">BGRA · 1 mipmap</option>
+              <option value="dxt">DXT1/5 + mipmap</option>
+            </select>
             <button disabled="" id="pngExport">Ekspor PNG</button
             ><button class="primary" disabled="" id="ytdExport">Simpan YTD</button>
           </div>
@@ -260,6 +264,53 @@
               >Opacity <span id="opacityValue">100%</span
               ><input id="opacity" max="100" min="0" type="range" value="100"
             /></label>
+            <div aria-label="Penyesuaian warna layer" class="coloradjust" id="colorAdjust">
+              <div class="coloradjusthead">
+                <span>Warna layer</span
+                ><button id="resetColor" title="Kembalikan warna layer ke default">Reset</button>
+              </div>
+              <label class="colorrow"
+                >Cerah <span id="brightnessValue">100%</span
+                ><input
+                  aria-label="Kecerahan layer"
+                  id="brightness"
+                  max="200"
+                  min="0"
+                  step="1"
+                  type="range"
+                  value="100" /></label
+              ><label class="colorrow"
+                >Kontras <span id="contrastValue">100%</span
+                ><input
+                  aria-label="Kontras layer"
+                  id="contrast"
+                  max="200"
+                  min="0"
+                  step="1"
+                  type="range"
+                  value="100" /></label
+              ><label class="colorrow"
+                >Saturasi <span id="saturationValue">100%</span
+                ><input
+                  aria-label="Saturasi layer"
+                  id="saturation"
+                  max="200"
+                  min="0"
+                  step="1"
+                  type="range"
+                  value="100" /></label
+              ><label class="colorrow"
+                >Hue <span id="hueValue">0°</span
+                ><input
+                  aria-label="Rotasi hue layer"
+                  id="hue"
+                  max="180"
+                  min="-180"
+                  step="1"
+                  type="range"
+                  value="0"
+              /></label>
+            </div>
           </div>
         </div>
       </section>
@@ -269,8 +320,9 @@
     <dialog id="helpDialog">
       <h2>Format yang didukung</h2>
       <p>
-        YTD Legacy: DXT1, DXT3, DXT5, BGRA dan RGBA. Ekspor YTD menyimpan tekstur sebagai BGRA tanpa
-        kompresi, satu mipmap.
+        YTD Legacy: DXT1, DXT3, DXT5, BGRA dan RGBA. Ekspor YTD mendukung BGRA tanpa kompresi (satu
+        mipmap) atau DXT1/DXT5 dengan mipmap. Kompresi DXT bersifat lossy; tekstur yang sudah
+        terkompresi atau yang kompresinya tidak memperkecil data dipertahankan apa adanya.
       </p>
       <p>
         UV biru adalah panduan dari geometri model dan tidak ikut dalam ekspor tekstur. Pilih layer
@@ -278,8 +330,9 @@
         untuk memutar. Klik kanan layer untuk crop, pas kanvas, duplikat, urutan, sembunyikan,
         kunci, atau hapus. Ctrl+D menduplikat; Delete menghapus layer. Tombol + di bar tab membuka
         workspace baru dengan file dan riwayat terpisah. Sudut tepat bisa diisi di Rot°. Mirror,
-        opacity, dan nama ada di panel Edit layer. Penghapus menghapus bagian layer terpilih;
-        gunakan Crop dan Terapkan crop untuk memotongnya.
+        opacity, warna layer (cerah, kontras, saturasi, hue), dan nama ada di panel Edit layer.
+        Penyesuaian warna bersifat non-destruktif dan ikut diekspor ke PNG/YTD. Penghapus menghapus
+        bagian layer terpilih; gunakan Crop dan Terapkan crop untuk memotongnya.
       </p>
       <p>
         YFT / YDD / YDR Legacy: preview geometri statis dan UV, pilihan drawable, wireframe dan foto

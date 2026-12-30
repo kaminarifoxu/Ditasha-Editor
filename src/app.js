@@ -53,6 +53,10 @@ import {
   resizeHandles,
   resizeFromHandle,
   maskAt,
+  DEFAULT_COLOR_ADJUST,
+  normalizeColorAdjust,
+  hasColorAdjust,
+  colorFilter,
 } from './editor.js';
 const $ = (id) => document.getElementById(id),
   canvas = $('textureCanvas'),
@@ -73,6 +77,7 @@ const previewMapSources = new WeakMap();
 const modelEmbeddedSources = new WeakMap();
 let mode = 'move',
   gesture = null,
+  colorGesture = null,
   cropRect = null,
   drawableIndex = 0,
   pendingYtd = null,
@@ -657,6 +662,7 @@ function initLayers(t) {
 function selectTexture(i) {
   if (!textures[i]) return;
   gesture = null;
+  colorGesture = null;
   hideContext();
   current = textures[i];
   if (
@@ -724,7 +730,10 @@ function snapshotState() {
     w: current.w,
     h: current.h,
     selected: current.selected,
-    layers: current.layers.map((l) => ({ ...l })),
+    layers: current.layers.map((l) => ({
+      ...l,
+      adjust: { ...normalizeColorAdjust(l.adjust) },
+    })),
   };
 }
 function remember(preservePixels = false) {
@@ -919,19 +928,36 @@ $('ytdExport').onclick = async () => {
     finishGesture();
     const f = files.find((f) => f.resource && f.resource.textures.includes(current));
     if (!f) throw Error('Buka YTD terlebih dahulu.');
-    const revisions = f.resource.textures.map((t) => [t, t.revision || 0]);
+    const mode = $('ytdMode').value === 'dxt' ? 'dxt' : 'bgra',
+      revisions = f.resource.textures.map((t) => [t, t.revision || 0]),
+      base = writeYtd(f.resource, f.resource.textures);
+    let bytes = base,
+      optimized = null;
+    $('ytdExport').disabled = true;
+    if (mode === 'dxt') {
+      toast('Mengompresi YTD ke DXT1/DXT5 + mipmap…');
+      optimized = await decodeResource('optimize-ytd', base.buffer, { maxSize: 8192 });
+      bytes = optimized.bytes;
+    }
     if (
-      await download(
-        writeYtd(f.resource, f.resource.textures),
-        f.name.replace(/\.ytd$/i, '_edited.ytd'),
-        'application/octet-stream',
-      )
+      await download(bytes, f.name.replace(/\.ytd$/i, '_edited.ytd'), 'application/octet-stream')
     ) {
       revisions.forEach(([t, revision]) => markSaved(t, revision));
-      toast('YTD berhasil disimpan · BGRA / 1 mipmap.');
+      const message =
+        mode === 'bgra'
+          ? 'YTD berhasil disimpan · BGRA / 1 mipmap.'
+          : optimized.changed || optimized.repacked
+            ? 'YTD berhasil disimpan · DXT1/5 + mipmap' +
+              (optimized.preservedReason ? ' · sebagian dipertahankan' : '') +
+              '.'
+            : 'YTD berhasil disimpan · format dipertahankan karena kompresi tidak memperkecil data.';
+      toast(message);
     }
   } catch (e) {
     toast(e.message);
+  } finally {
+    $('ytdExport').disabled =
+      !current || !files.some((f) => f.resource && f.resource.textures.includes(current));
   }
 };
 $('material').onchange = (e) => selectTexture(Number(e.target.value));
@@ -1095,6 +1121,19 @@ function syncTransform() {
   $('mirrorY').classList.toggle('active', !!l?.flipY);
   $('opacity').value = Math.round((l?.opacity ?? 1) * 100);
   $('opacityValue').textContent = $('opacity').value + '%';
+  const adjust = normalizeColorAdjust(l?.adjust),
+    adjusted = hasColorAdjust(adjust);
+  for (const [id, key, suffix] of [
+    ['brightness', 'brightness', '%'],
+    ['contrast', 'contrast', '%'],
+    ['saturation', 'saturation', '%'],
+    ['hue', 'hue', '°'],
+  ]) {
+    $(id).value = adjust[key];
+    $(id + 'Value').textContent = adjust[key] + suffix;
+  }
+  $('resetColor').disabled = !l || !!l.locked || !adjusted;
+  $('resetColor').classList.toggle('active', adjusted);
   $('undo').disabled = !current?.history?.length;
   $('redo').disabled = !current?.future?.length;
   $('layerAngle').disabled = !l;
@@ -1123,6 +1162,10 @@ function syncTransform() {
     'mirrorX',
     'mirrorY',
     'opacity',
+    'brightness',
+    'contrast',
+    'saturation',
+    'hue',
     'deleteLayer',
   ])
     $(id).disabled = !l || l.locked;
@@ -1159,6 +1202,7 @@ function renderLayers() {
       const img = document.createElement('img');
       img.className = 'layerthumb';
       img.src = l.source.toDataURL();
+      img.style.filter = colorFilter(l.adjust);
       const text = document.createElement('span');
       text.className = 'layercopy';
       const name = document.createElement('strong');
@@ -1168,6 +1212,7 @@ function renderLayers() {
         (l.kind || 'Gambar') +
         (l.locked ? ' · Terkunci' : '') +
         (l.mask ? ' · Mask' : '') +
+        (hasColorAdjust(l.adjust) ? ' · Warna' : '') +
         (l.blend && l.blend !== 'source-over' ? ' · ' + l.blend : '');
       row.oncontextmenu = (e) => {
         e.preventDefault();
@@ -1475,6 +1520,7 @@ $('move').onclick = () => setMode('move');
 $('crop').onclick = () => setMode('crop');
 $('brush').onclick = () => setMode('brush');
 function restoreState(state) {
+  colorGesture = null;
   current.w = state.w;
   current.h = state.h;
   current.layers = state.layers;
@@ -1723,6 +1769,7 @@ function bakeRotation(l) {
         y: l.y - bounds.y,
         visible: true,
         opacity: 1,
+        adjust: undefined,
       },
     ],
     bounds.w,
@@ -1745,6 +1792,7 @@ function bakeRotation(l) {
           y: l.y - bounds.y,
           visible: true,
           opacity: 1,
+          adjust: undefined,
         },
       ],
       bounds.w,
@@ -1759,6 +1807,7 @@ function bakeRotation(l) {
     y: bounds.y,
     visible: l.visible,
     opacity: l.opacity,
+    adjust: { ...normalizeColorAdjust(l.adjust) },
     kind: l.kind,
   };
 }
@@ -1822,6 +1871,76 @@ $('opacity').onchange = () => {
 $('opacity').oninput = () => {
   $('opacityValue').textContent = $('opacity').value + '%';
 };
+function commitColorChange() {
+  colorGesture = null;
+  commit();
+  renderLayers();
+  renderTextures();
+  drawGuide();
+  applyTexture();
+  syncTransform();
+}
+for (const [id, key, suffix] of [
+  ['brightness', 'brightness', '%'],
+  ['contrast', 'contrast', '%'],
+  ['saturation', 'saturation', '%'],
+  ['hue', 'hue', '°'],
+]) {
+  $(id).oninput = () => {
+    const l = selectedLayer();
+    if (!l || l.locked) {
+      syncTransform();
+      return;
+    }
+    if (colorGesture && (colorGesture.layer !== l || colorGesture.key !== key)) commitColorChange();
+    const value = Number($(id).value),
+      previous = normalizeColorAdjust(l.adjust);
+    if (!Number.isFinite(value)) {
+      syncTransform();
+      return;
+    }
+    if (previous[key] === value) return;
+    if (!colorGesture) {
+      remember();
+      colorGesture = { layer: l, key };
+    }
+    l.adjust = { ...previous, [key]: value };
+    $(id + 'Value').textContent = value + suffix;
+    renderComposite();
+  };
+  $(id).onchange = () => {
+    const l = selectedLayer();
+    if (!l || l.locked) {
+      syncTransform();
+      return;
+    }
+    const value = Number($(id).value),
+      previous = normalizeColorAdjust(l.adjust);
+    if (!Number.isFinite(value)) {
+      syncTransform();
+      return;
+    }
+    if (colorGesture?.layer === l) {
+      commitColorChange();
+      return;
+    }
+    if (previous[key] === value) {
+      syncTransform();
+      return;
+    }
+    remember();
+    l.adjust = { ...previous, [key]: value };
+    commitColorChange();
+  };
+}
+$('resetColor').onclick = () => {
+  const l = selectedLayer();
+  if (!l || l.locked || !hasColorAdjust(l.adjust)) return;
+  if (colorGesture) commitColorChange();
+  remember();
+  l.adjust = { ...DEFAULT_COLOR_ADJUST };
+  refreshEdit();
+};
 $('layerName').onchange = () => {
   const l = selectedLayer(),
     name = $('layerName').value.trim();
@@ -1842,6 +1961,7 @@ $('duplicateLayer').onclick = () => {
     projectionId: undefined,
     name: l.name + ' copy',
     source: copyCanvas(l.source),
+    adjust: { ...normalizeColorAdjust(l.adjust) },
   });
   current.selected++;
   refreshEdit();

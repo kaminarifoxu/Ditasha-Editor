@@ -27,6 +27,10 @@ module.exports = async function checkBoothVehicles(fixtures) {
   $('pbVehicleFolderInput').files = dt.files;
   $('pbVehicleFolderInput').dispatchEvent(new Event('change'));
   await ready(1);
+  // The synthetic vehicle fixture is a single triangle in the XY plane facing +Z.
+  // Single-sided preview materials make it invisible from the front camera, so
+  // compare movement pixels from the back view where the triangle is drawn.
+  $('pbBack').click();
   const cards = () => [...$('pbAssets').querySelectorAll('[data-asset-card]')],
     card = (name) => cards().find((c) => c.querySelector('summary strong').textContent === name),
     visible = (name) => card(name).querySelector('input[type=checkbox]');

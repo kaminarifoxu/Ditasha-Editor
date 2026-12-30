@@ -1,3 +1,4 @@
+import { hasColorAdjust } from './editor.js';
 // Composite projection layers from the original RGBA bytes. Canvas readback
 // premultiplies alpha and irreversibly loses RGB stored beneath alpha=0.
 export function composeProjectionLayers(layers, width, height) {
@@ -17,7 +18,8 @@ export function composeProjectionLayers(layers, width, height) {
     l.sy === 0 &&
     l.sw === l.source.width &&
     l.sh === l.source.height &&
-    (l.blend || 'source-over') === 'source-over';
+    (l.blend || 'source-over') === 'source-over' &&
+    !hasColorAdjust(l.adjust);
   if (
     !raw ||
     !full(base) ||

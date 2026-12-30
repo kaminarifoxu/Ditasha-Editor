@@ -18,6 +18,7 @@ export function largeYtdFixture(count = 3) {
     bytes.set(new TextEncoder().encode('vehicle_diff_' + i), 3072 + i * 32);
     v.setUint16(p + 80, 4096, true);
     v.setUint16(p + 82, 4096, true);
+    v.setUint16(p + 84, 1, true);
     v.setUint16(p + 86, 8192, true);
     v.setUint32(p + 88, 0x31545844, true);
     bytes[p + 93] = 2;

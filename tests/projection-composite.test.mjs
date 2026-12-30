@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { composeProjectionLayers } from '../src/projection-composite.js';
-import { makeLayer } from '../src/editor.js';
+import { DEFAULT_COLOR_ADJUST, makeLayer } from '../src/editor.js';
 import { createYtd } from '../src/asset-tools.js';
 import { readYtd, writeYtd } from '../src/resource.js';
 
@@ -42,4 +42,37 @@ test('Original pixels survive projection removal and manual edits fall back to t
     null,
   );
   assert.equal(composeProjectionLayers([{ ...base, originalPixels: null }], 1, 1), null);
+});
+test('non-default layer color adjustments fall back to canvas composition', () => {
+  const raw = new Uint8ClampedArray([10, 20, 30, 255]);
+  const base = {
+    ...makeLayer({ width: 1, height: 1 }, 'Skin'),
+    originalPixels: { w: 1, h: 1, data: raw },
+  };
+  const art = {
+    ...makeLayer({ width: 1, height: 1 }, 'Tattoo'),
+    projectionPixels: new Uint8ClampedArray([200, 100, 50, 128]),
+    preserveSourceAlpha: true,
+    adjust: { ...DEFAULT_COLOR_ADJUST },
+  };
+  assert.ok(
+    composeProjectionLayers([base, art], 1, 1),
+    'identity adjustments must keep the exact-byte fast path',
+  );
+  assert.equal(
+    composeProjectionLayers(
+      [base, { ...art, adjust: { ...DEFAULT_COLOR_ADJUST, brightness: 120 } }],
+      1,
+      1,
+    ),
+    null,
+  );
+  assert.equal(
+    composeProjectionLayers(
+      [{ ...base, adjust: { ...DEFAULT_COLOR_ADJUST, saturation: 80 } }, art],
+      1,
+      1,
+    ),
+    null,
+  );
 });

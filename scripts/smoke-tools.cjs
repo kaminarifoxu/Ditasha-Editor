@@ -280,7 +280,9 @@ app.whenReady().then(async () => {
         ')',
     );
     const { readYtd } = await import('../src/resource.js');
-    const largeSaved = readYtd(Uint8Array.from(largeYtdReport.data).buffer);
+    const largeSavedBytes = Uint8Array.from(largeYtdReport.data).buffer;
+    delete largeYtdReport.data;
+    const largeSaved = readYtd(largeSavedBytes);
     if (
       largeSaved.textures[0].format !== 'DXT1' ||
       largeSaved.textures[0].mipLevels !== 2 ||
@@ -290,7 +292,24 @@ app.whenReady().then(async () => {
       [...largeSaved.textures[2].out.slice(4095 * 4, 4096 * 4)].join(',') !== '255,0,0,255'
     )
       throw Error('Large YTD edit/export did not preserve source textures or mirrored pixels');
-    delete largeYtdReport.data;
+    const largeSavedSize = largeSavedBytes.byteLength;
+    largeSaved.textures.length = 0;
+    const largeDxtBytes = Uint8Array.from(largeYtdReport.dxtData).buffer;
+    delete largeYtdReport.dxtData;
+    const largeDxt = readYtd(largeDxtBytes);
+    if (
+      largeDxt.textures[0].format !== 'DXT1' ||
+      largeDxt.textures[0].mipLevels !== 2 ||
+      largeDxt.textures[1].format !== 'DXT1' ||
+      largeDxt.textures[1].mipLevels !== 2 ||
+      largeDxt.textures[2].format !== 'DXT1' ||
+      largeDxt.textures[2].mipLevels !== 13 ||
+      largeDxt.textures[2].w !== 4096 ||
+      largeDxt.textures[2].h !== 4096 ||
+      largeDxtBytes.byteLength >= largeSavedSize
+    )
+      throw Error('Compressed YTD export did not produce smaller DXT1 textures with mipmaps');
+    largeDxt.textures.length = 0;
     await win.loadFile(path.resolve('ui/index.html'));
     const { wheelYftFixture } = await import('../tests/fixtures/wheel-yft.mjs');
     const wheelReport = await win.webContents.executeJavaScript(

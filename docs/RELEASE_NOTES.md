@@ -1,3 +1,10 @@
+# v1.76.0 — Layer color adjustments and compressed YTD export
+
+- Add non-destructive color adjustments to each image layer in the Texture editor: brightness, contrast, saturation (0–200%) and hue rotation (-180° to 180°). Sliders preview live, Reset restores defaults, and changes participate in Undo/Redo, duplicated/cropped/rotated layers, PNG export, YTD export and 3D preview. Layers with identity values keep the exact-byte projection fast path.
+- Add a YTD export format selector: **BGRA · 1 mipmap** (unchanged default, lossless) or **DXT1/5 + mipmap**. Compressed export encodes uncompressed or edited textures to DXT1/DXT5 with full mip chains in the resource worker without downscaling, preserves already-compressed textures and textures whose compression would not shrink data, and reports partial preservation. Compression is lossy; source files are never overwritten and cancelling leaves edits unsaved.
+- Fix Photo Booth QA checks to view single-sided +Z fixtures from the back camera direction, so the automated smoke suite no longer fails on otherwise valid previews.
+- Cover layer adjustment bounds/filters, projection fallback, undo/reset UI, compressed worker export and large-YTD DXT export with unit and Electron smoke checks.
+
 # v1.75.0 — Character and weapon workshops
 
 - Persist imported YCD/animated GLB emotes across application sessions, with automatic local source saves, chunked bytes, SHA-256 deduplication and bounded playback caching. Import emote folders or RPEmotes ZIPs without evaluating Lua. Add explicit save, reload and saved-library deletion controls.

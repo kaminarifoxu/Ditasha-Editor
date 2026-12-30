@@ -28,7 +28,43 @@ export function makeLayer(source, name, w = source.width, h = source.height) {
     opacity: 1,
     visible: true,
     blend: 'source-over',
+    adjust: { ...DEFAULT_COLOR_ADJUST },
   };
+}
+export const DEFAULT_COLOR_ADJUST = Object.freeze({
+  brightness: 100,
+  contrast: 100,
+  saturation: 100,
+  hue: 0,
+});
+const COLOR_ADJUST_BOUNDS = {
+  brightness: [0, 200],
+  contrast: [0, 200],
+  saturation: [0, 200],
+  hue: [-180, 180],
+};
+export function normalizeColorAdjust(adjust) {
+  const result = { ...DEFAULT_COLOR_ADJUST };
+  for (const [key, [min, max]] of Object.entries(COLOR_ADJUST_BOUNDS)) {
+    const value = Number(adjust?.[key]);
+    if (Number.isFinite(value)) result[key] = Math.max(min, Math.min(max, value));
+  }
+  return result;
+}
+export function hasColorAdjust(adjust) {
+  const normalized = normalizeColorAdjust(adjust);
+  return Object.entries(COLOR_ADJUST_BOUNDS).some(
+    ([key]) => normalized[key] !== DEFAULT_COLOR_ADJUST[key],
+  );
+}
+export function colorFilter(adjust) {
+  const a = normalizeColorAdjust(adjust),
+    parts = [];
+  if (a.brightness !== DEFAULT_COLOR_ADJUST.brightness) parts.push(`brightness(${a.brightness}%)`);
+  if (a.contrast !== DEFAULT_COLOR_ADJUST.contrast) parts.push(`contrast(${a.contrast}%)`);
+  if (a.saturation !== DEFAULT_COLOR_ADJUST.saturation) parts.push(`saturate(${a.saturation}%)`);
+  if (a.hue !== DEFAULT_COLOR_ADJUST.hue) parts.push(`hue-rotate(${a.hue}deg)`);
+  return parts.length ? parts.join(' ') : 'none';
 }
 export function cropLayer(layer, rect) {
   const x = Math.max(layer.x, rect.x),
@@ -38,6 +74,7 @@ export function cropLayer(layer, rect) {
   if (right - x < 1 || bottom - y < 1) throw Error('Area crop harus mengenai gambar yang dipilih.');
   return {
     ...layer,
+    adjust: layer.adjust ? { ...layer.adjust } : undefined,
     sx: layer.sx + ((x - layer.x) / layer.w) * layer.sw,
     sy: layer.sy + ((y - layer.y) / layer.h) * layer.sh,
     sw: ((right - x) / layer.w) * layer.sw,
@@ -70,6 +107,7 @@ export function drawLayers(ctx, layers, w, h) {
       ctx.scale(l.flipX ? -1 : 1, l.flipY ? -1 : 1);
       ctx.globalAlpha = l.opacity ?? 1;
       ctx.globalCompositeOperation = blendModes.includes(l.blend) ? l.blend : 'source-over';
+      ctx.filter = colorFilter(l.adjust);
       let source = l.source;
       if (l.mask) {
         maskBuffer ||= l.source.ownerDocument.createElement('canvas');

@@ -14,7 +14,7 @@ module.exports = async function checkBoothStage(win, glb, fs, path) {
     $('pbPositionX').value='-100';$('pbPositionX').dispatchEvent(new Event('change'));
     $('pbTransparent').checked=false;$('pbTransparent').dispatchEvent(new Event('input'));
     $('pbStudio').value='neon';$('pbStudio').dispatchEvent(new Event('change'));
-    $('pbFullscreen').click();$('pbFit').click();
+    $('pbFullscreen').click();$('pbFront').click();
     await pause(250);
     const r=document.querySelector('.pb-stage').getBoundingClientRect();
     if(Math.abs(r.left)>1||Math.abs(r.top)>1||r.width<innerWidth-2||r.height<innerHeight-2)throw Error('Expanded stage is not at window origin');

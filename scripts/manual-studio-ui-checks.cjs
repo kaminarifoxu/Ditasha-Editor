@@ -42,6 +42,23 @@ module.exports = async function checkManualStudio(fixtures) {
     pixel().join(',') === '128,0,0,255',
     'Blend mode does not affect exported pixels: ' + pixel(),
   );
+  $('brightness').value = 200;
+  $('brightness').dispatchEvent(new Event('input'));
+  assert($('brightnessValue').textContent === '200%', 'Color slider label did not update');
+  $('brightness').dispatchEvent(new Event('change'));
+  assert(pixel()[0] > 240, 'Layer color adjustment did not affect exported pixels: ' + pixel());
+  $('undo').click();
+  assert(
+    pixel().join(',') === '128,0,0,255' && Number($('brightness').value) === 100,
+    'Color adjustment undo failed',
+  );
+  $('redo').click();
+  assert(pixel()[0] > 240, 'Color adjustment redo failed');
+  $('resetColor').click();
+  assert(
+    pixel().join(',') === '128,0,0,255' && $('brightnessValue').textContent === '100%',
+    'Color reset failed',
+  );
   $('size').value = 4;
   $('csMaskHide').click();
   const target = $('textureCanvas'),

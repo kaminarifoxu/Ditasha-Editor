@@ -19,9 +19,11 @@ dibuka dari **Alat lainnya**; pengaturan performa preview tersedia di Pengaturan
 Tema Midnight/Terang dan kepadatan tampilan tetap tersimpan.
 
 YFT/YDD/YDR: preview geometri statis, UV, wireframe dan foto 3D.
-YTD: DXT1/3/5, BGRA/RGBA; ekspor BGRA tanpa kompresi, satu mipmap.
+YTD: DXT1/3/5, BGRA/RGBA; ekspor BGRA tanpa kompresi (satu mipmap) atau
+DXT1/DXT5 dengan mipmap.
 Layer gambar dan YTD: geser, resize 8 titik, rotate, crop, mirror,
-opacity, kuas, penghapus, urutan, duplikat, kunci, undo/redo dan tab.
+opacity, warna layer non-destruktif (cerah, kontras, saturasi, hue), kuas,
+penghapus, urutan, duplikat, kunci, undo/redo dan tab.
 UV biru tidak ikut diekspor. Pengeditan mesh/ekspor YFT/YDD/YDR belum tersedia.
 Ekspor desain sebelum menutup; proyek tersimpan di memori selama aplikasi terbuka.
 
