@@ -1724,7 +1724,8 @@ $('confirmSize').onclick = () => {
   const w = Number($('canvasW').value),
     h = Number($('canvasH').value);
   if (!validSize(w, h)) {
-    $('sizeError').textContent = 'Gunakan 1–8192 px per sisi, maksimum 8192×8192 px (67,1 megapiksel).';
+    $('sizeError').textContent =
+      'Gunakan 1–8192 px per sisi, maksimum 8192×8192 px (67,1 megapiksel).';
     return;
   }
   remember();
@@ -2639,7 +2640,8 @@ document.addEventListener('keydown', (event) => {
     event.ctrlKey ||
     event.metaKey ||
     event.altKey ||
-    event.target.closest('input,select,textarea,[contenteditable=true]') ||
+    (event.target instanceof Element &&
+      event.target.closest('input,select,textarea,[contenteditable=true]')) ||
     tools.isActive() ||
     document.querySelector('dialog[open]')
   )
@@ -2714,10 +2716,12 @@ mountAssetWorkshopUi();
 mountWorkspacePolish();
 mountEditorialButtons();
 mountCharacterMaker();
-mountClothingCatalog({ openPreview: async (modelFiles) => {
-  tools.activate('editor');
-  await loadFiles(modelFiles);
-}});
+mountClothingCatalog({
+  openPreview: async (modelFiles) => {
+    tools.activate('editor');
+    await loadFiles(modelFiles);
+  },
+});
 let canvasFitFrame;
 new ResizeObserver(() => {
   cancelAnimationFrame(canvasFitFrame);

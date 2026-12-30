@@ -459,7 +459,12 @@ export function mountSceneStudio({
     }
   };
   viewport.addEventListener('keydown', (e) => {
-    if (e.target.closest('input,select,textarea') || e.ctrlKey || e.metaKey) return;
+    if (
+      (e.target instanceof Element && e.target.closest('input,select,textarea')) ||
+      e.ctrlKey ||
+      e.metaKey
+    )
+      return;
     const modes = { w: 'translate', e: 'rotate', r: 'scale' };
     if (modes[e.key.toLowerCase()]) {
       e.preventDefault();

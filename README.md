@@ -7,6 +7,7 @@ Pilih DITASHA-Setup.exe untuk instalasi, atau DITASHA-Editor.exe untuk versi por
 Preview build tersedia sebagai artifact workflow; updater stable memakai GitHub Releases.
 
 Audit permintaan, implementasi, tes dan batas fitur: [TASK_AUDIT.md](docs/TASK_AUDIT.md).
+Panduan kode lengkap (arsitektur, alur boot, sistem desain, semua workspace dan modul, pipeline tekstur, build, Electron): [CODEBASE_GUIDE.md](docs/CODEBASE_GUIDE.md).
 Menu **Panel** di header mengatur sidebar workspace; pengaturan panjang Photo Booth dapat dilipat.
 Logo, tema sakura, font, dan editor disertakan untuk penggunaan offline.
 
@@ -190,15 +191,15 @@ Binary-layout reference: https://github.com/dexyfex/CodeWalker/blob/master/CodeW
 
 ## Struktur kode
 
-| Folder      | Isi                                                               |
-| ----------- | ----------------------------------------------------------------- |
-| `electron/` | Main process, preload, IPC, updater dan installer Windows         |
-| `src/`      | Sumber editor, parser format, viewer, converter dan clothing pack |
-| `ui/`       | HTML, CSS, splash screen dan aset antarmuka                       |
-| `assets/`   | Ikon aplikasi untuk build Windows                                 |
-| `tests/`    | Pengujian format, arsip, keamanan IPC dan updater                 |
-| `scripts/`  | Pemeriksaan UI, pengujian EXE portable dan checksum               |
-| `docs/`     | Catatan rilis                                                     |
+| Folder      | Isi                                                                          |
+| ----------- | ---------------------------------------------------------------------------- |
+| `electron/` | Main process, preload, IPC, updater dan installer Windows                    |
+| `src/`      | Sumber editor, parser format, viewer, converter dan clothing pack            |
+| `ui/`       | HTML, CSS, splash screen dan aset antarmuka                                  |
+| `assets/`   | Ikon aplikasi untuk build Windows                                            |
+| `tests/`    | Pengujian format, arsip, keamanan IPC dan updater                            |
+| `scripts/`  | Pemeriksaan UI, pengujian EXE portable dan checksum                          |
+| `docs/`     | Catatan rilis dan panduan kode ([CODEBASE_GUIDE.md](docs/CODEBASE_GUIDE.md)) |
 
 Jalankan `npm run format` setelah mengubah kode, lalu `npm run format:check`,
 `npm test` dan `npm run build:ui` sebelum mengirim perubahan. Bundle

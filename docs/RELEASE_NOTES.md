@@ -5,6 +5,9 @@
 - Restyle Home, the workspace shell, editor, viewers, Photo Booth, compressor, GTA and FiveM tools, Assets Workshop, character workshops, creative studios, settings, dialogs and the command palette on a shared token layer (`ui/ditasha.css`); keep the **Terang** light theme as a matched derivative and **Gelap** as the new default.
 - Keep the editorial motion layer (rolling labels, arrow-swap chips, card spotlight, underline links) running on the new surfaces, and respect reduced-motion and density settings.
 - Keep existing DOM identifiers, labels, behavior, keyboard shortcuts, settings persistence and QA-covered workflows unchanged. Bundled fonts only; the app still runs fully offline.
+- Fix Photo Booth pose and emote playback so the clock follows wall-clock time: `catchUpPlayback()` advances actors in ≤0.1 s steps from the `playbackAt` anchor before pausing, resuming or changing actor/pose, so a throttled or occluded window no longer freezes playback or loses elapsed time, and the time slider shows the advanced frame.
+- Guard the editor's global tool shortcuts (`v/b/e/i/c`) and Scene Studio gizmo shortcuts (`w/e/r`) against keyboard events whose target is not an `Element` (synthetic events dispatched on `document`), preventing `closest()` errors; update the static fallback version in `ui/index.html` to `v1.79.0`.
+- Add `docs/CODEBASE_GUIDE.md`, a full codebase guide covering architecture, boot/runtime flow, the Aurora Glass design system, every workspace and module, the texture pipeline, build/test tooling, and the Electron main process, IPC, native pipeline and updater.
 
 # v1.78.0 — Editorial button system
 
