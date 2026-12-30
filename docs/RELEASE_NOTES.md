@@ -1,3 +1,11 @@
+# v1.79.0 — Aurora Glass redesign
+
+- Replace the Editorial light/serif look with **Aurora Glass**, a dark-first visual system inspired by zoov.dev, fivemstudio.app and gtax.dev: near-black canvases, rounded frosted panels, hairline gradient rims, soft violet/cyan/pink glow accents, Space Grotesk display headings, DM Sans interface text and mono micro-labels.
+- Redesign every button from scratch: circular glass icon buttons with gradient rims, rounded squircle toolbar controls, a dark-violet glass pill for the active navigation item, and a bright violet-indigo gradient reserved for primary calls to action and selected toggles. Disabled primary buttons fall back to neutral glass.
+- Restyle Home, the workspace shell, editor, viewers, Photo Booth, compressor, GTA and FiveM tools, Assets Workshop, character workshops, creative studios, settings, dialogs and the command palette on a shared token layer (`ui/ditasha.css`); keep the **Terang** light theme as a matched derivative and **Gelap** as the new default.
+- Keep the editorial motion layer (rolling labels, arrow-swap chips, card spotlight, underline links) running on the new surfaces, and respect reduced-motion and density settings.
+- Keep existing DOM identifiers, labels, behavior, keyboard shortcuts, settings persistence and QA-covered workflows unchanged. Bundled fonts only; the app still runs fully offline.
+
 # v1.78.0 — Editorial button system
 
 - Rework buttons across the editor around a shared motion language inspired by zoov.dev, fivemstudio.app and gtax.dev while keeping the square Editorial and Midnight surfaces: expo easing, rolling labels, arrow-swap icon chips, pointer-tracking spotlight on Home cards, underline-draw text links, a primary-foil sheen and a subtle press scale on primary calls to action.

@@ -16,10 +16,12 @@ Logo, tema sakura, font, dan editor disertakan untuk penggunaan offline.
 di tab aktif. Klik logo untuk kembali ke Home tanpa me-reload aplikasi.
 Gunakan **Cari alat** / **Ctrl K** untuk berpindah workspace. Alat tambahan bisa
 dibuka dari **Alat lainnya**; pengaturan performa preview tersedia di Pengaturan.
-Tema Editorial terang menjadi bawaan, dengan edisi gelap Midnight; kepadatan tampilan dan
-pilihan tema tetap tersimpan. Tombol memakai sistem gerak editorial yang konsisten — label
-bergulir, panah bertukar di chip ikon, sheen pada tombol utama, sorotan kartu yang mengikuti
-kursor dan tautan bergaris bawah — serta menghormati pengaturan kurangi gerakan.
+Tema gelap **Gelap (Aurora Glass)** menjadi bawaan, dengan edisi terang **Terang** yang
+konsisten; kepadatan tampilan dan pilihan tema tetap tersimpan. Semua tombol, panel, dialog
+dan kartu memakai kaca gelap membulat dengan tepi bercahaya dan aksen violet, sementara
+tombol utama memakai gradien violet-biru; sistem gerak tetap konsisten — label bergulir,
+panah bertukar di chip ikon, sorotan kartu yang mengikuti kursor dan tautan bergaris bawah —
+serta menghormati pengaturan kurangi gerakan.
 
 YFT/YDD/YDR: preview geometri statis, UV, wireframe dan foto 3D.
 YTD: DXT1/3/5, BGRA/RGBA; ekspor BGRA tanpa kompresi (satu mipmap) atau

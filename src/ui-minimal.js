@@ -248,6 +248,13 @@ export function mountMinimalUi() {
     const label = document.createElement('span');
     label.className = 'control-label';
     while (el.firstChild) label.append(el.firstChild);
+    // Old labels carried their own leading symbols; next to the real icon those
+    // double up ("+ + File", "✎ Kuas"), so keep only the meaningful words.
+    const cleaned = label.textContent
+      .replace(name === 'brush' ? /^✎\s*/ : /^$/, '')
+      .replace(name === 'eraser' ? /^▱\s*/ : /^$/, '')
+      .replace(name === 'plus' ? /^\+\s+/ : /^$/, '');
+    if (cleaned && cleaned !== label.textContent) label.textContent = cleaned;
     el.append(icon(name), label);
     if (badge) el.append(badge);
     const compact = !el.dataset.page && !keepLabels.has(el.id) && !/AddHair$/.test(el.id);

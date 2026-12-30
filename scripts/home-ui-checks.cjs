@@ -157,7 +157,7 @@ module.exports = async function checkHome({ ytd, size, interactions }) {
   document.body.dataset.theme = 'light';
   await sleep(200);
   assert(
-    getComputedStyle(home).backgroundColor === 'rgb(241, 242, 237)',
+    getComputedStyle(home).backgroundColor === 'rgb(244, 244, 248)',
     'Homepage light theme did not apply',
   );
   document.getElementById('toast').style.display = 'none';
